@@ -39,14 +39,31 @@ if (($search ?? '') !== '') {
 ob_start();
 function fmtMoney($n) { return number_format((float)$n, 2, ',', '.'); }
 ?>
+<?php
+$dueReportTitle = 'Ayın tüm vadeleri';
+$dueReportHint = 'Seçilen ayda vadesi gelen herkes: ödeyen ve ödemeyen.';
+if (($status ?? '') === 'unpaid') {
+    $dueReportTitle = 'Ödeme yapmayanlar';
+    $dueReportHint = 'Bu ay vadesi gelmiş, henüz tahsil edilmemiş müşteriler. Bunlardan ödeme almanız gerekir.';
+} elseif (in_array(($status ?? ''), ['collected', 'paid'], true)) {
+    $dueReportTitle = 'Ödeme yapanlar';
+    $dueReportHint = 'Bu ay vadesi gelip ödemesini yapan müşteriler.';
+} elseif (($status ?? '') === 'overdue') {
+    $dueReportTitle = 'Vadesi geçmiş ödemeler';
+    $dueReportHint = 'Vadesi geçmiş ve hâlâ tahsil edilmemiş kayıtlar.';
+} elseif (($status ?? '') === 'early') {
+    $dueReportTitle = 'Erken ödenen vadeler';
+    $dueReportHint = 'Vadesi bu ayda olup vadesinden önce tahsil edilenler.';
+}
+?>
 <div class="mb-6 screen-only">
     <nav class="text-sm text-gray-500 dark:text-gray-400 mb-2">
         <a href="/raporlar" class="text-emerald-600 dark:text-emerald-400 hover:underline">Raporlar</a>
         <span class="mx-1">/</span>
-        <span class="text-gray-700 dark:text-gray-300">Vadesi Gelen Ödemeler</span>
+        <span class="text-gray-700 dark:text-gray-300"><?= htmlspecialchars($dueReportTitle) ?></span>
     </nav>
-    <h1 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-1">Vadesi Gelen Ödemeler</h1>
-    <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-widest font-bold">Seçilen ayda vadesi gelen ve tahsil edilecek müşteriler</p>
+    <h1 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-1"><?= htmlspecialchars($dueReportTitle) ?></h1>
+    <p class="text-sm text-gray-500 dark:text-gray-400"><?= htmlspecialchars($dueReportHint) ?></p>
 </div>
 <?php
 $dueMonthNames = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
@@ -76,13 +93,6 @@ $duePickerMonth = (int) date('n', strtotime($startDate));
     <button type="submit" class="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">Ayı göster</button>
 </form>
 
-<div class="mb-6 p-4 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-800 text-sm text-amber-900 dark:text-amber-200 screen-only">
-    <strong>Vade aralığı:</strong> Ödemeler <code class="px-1 rounded bg-amber-100 dark:bg-amber-800">due_date</code> alanına göre filtrelenir.
-    <strong class="ml-1">Bekleyen:</strong> Vadesi gelmiş, henüz geçmemiş.
-    <strong class="ml-1">Vadesi geçmiş:</strong> Tahsil edilmemiş gecikmiş.
-    <strong class="ml-1">Ödenmiş:</strong> Vadesi bu dönemde olan ve tahsil edilmiş kayıtlar.
-</div>
-
 <div class="page-toolbar flex flex-wrap items-center justify-between gap-3 mb-4 screen-only">
     <?php
     $filterModalId = 'duePaymentsFilterModal';
@@ -95,22 +105,6 @@ $duePickerMonth = (int) date('n', strtotime($startDate));
 <?php
 ob_start();
 ?>
-    <div class="filter-field">
-        <label class="filter-label">Yıl / Ay (hızlı)</label>
-        <div class="flex flex-wrap gap-2">
-            <select id="due_year" class="filter-input flex-1 min-w-[5rem]">
-                <?php for ($y = (int) date('Y'); $y >= (int) date('Y') - 5; $y--): ?>
-                    <option value="<?= $y ?>" <?= (int) date('Y', strtotime($startDate)) === $y ? 'selected' : '' ?>><?= $y ?></option>
-                <?php endfor; ?>
-            </select>
-            <select id="due_month" class="filter-input flex-1 min-w-[5rem]">
-                <?php $monthNames = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık']; foreach ($monthNames as $i => $mn): ?>
-                    <option value="<?= $i + 1 ?>" <?= (int) date('n', strtotime($startDate)) === $i + 1 && date('Y-m', strtotime($startDate)) === date('Y-m', strtotime($endDate)) ? 'selected' : '' ?>><?= $mn ?></option>
-                <?php endforeach; ?>
-            </select>
-            <button type="button" onclick="applyDueMonthPreset()" class="px-3 py-2 rounded-xl border border-gray-300 dark:border-gray-600 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 whitespace-nowrap">Ay uygula</button>
-        </div>
-    </div>
     <div class="filter-field">
         <label class="filter-label" for="due_start_date">Vade başlangıç</label>
         <input type="date" name="start_date" id="due_start_date" value="<?= htmlspecialchars($startDate) ?>" class="filter-input">
@@ -149,21 +143,10 @@ $filterModalBody = ob_get_clean();
 $filterFormId = 'duePaymentsFilterForm';
 $filterFormAction = '/raporlar/vadesi-gelen';
 $filterSubmitLabel = 'Göster';
-$filterModalTitle = 'Vadesi Gelen — Filtreler';
+$filterModalTitle = 'Depo ve arama';
 $filterModalClass = 'screen-only';
 require __DIR__ . '/../partials/page_filter_modal.php';
 ?>
-
-<script>
-function applyDueMonthPreset() {
-    var y = parseInt(document.getElementById('due_year').value, 10);
-    var m = parseInt(document.getElementById('due_month').value, 10);
-    var start = new Date(y, m - 1, 1);
-    var end = new Date(y, m, 0);
-    document.getElementById('due_start_date').value = start.toISOString().slice(0, 10);
-    document.getElementById('due_end_date').value = end.toISOString().slice(0, 10);
-}
-</script>
 
 <?php
 $csvUrl = reportExportUrl('/raporlar/vadesi-gelen', array_filter([
@@ -179,7 +162,7 @@ $csvLabel = 'Excel Raporu İndir';
 <?php require __DIR__ . '/../partials/report_export_toolbar.php'; ?>
 
 <?php
-$printTitle = 'Vadesi Gelen Ödemeler Raporu';
+$printTitle = ($dueReportTitle ?? 'Vadesi Gelen Ödemeler') . ' — ' . $periodLabel;
 $printMeta = [
     ['label' => 'Dönem', 'value' => $periodLabel],
     ['label' => 'Durum', 'value' => $statusLabel],
@@ -212,7 +195,7 @@ $dueSegment = match ($status ?? '') {
     default => 'all',
 };
 $segmentLinks = [];
-foreach (['all' => 'Tüm Müşteriler', 'paid' => 'Ödeme yapanlar', 'unpaid' => 'Ödeme yapmayanlar'] as $segmentId => $segmentLabel) {
+foreach (['all' => 'Ayın tüm vadeleri', 'paid' => 'Ödeme yapanlar', 'unpaid' => 'Ödeme yapmayanlar'] as $segmentId => $segmentLabel) {
     $segmentParams = $dueBase;
     if ($segmentId === 'paid') {
         $segmentParams['status'] = 'collected';

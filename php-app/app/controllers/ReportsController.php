@@ -97,17 +97,6 @@ class ReportsController
         $occupancy = $this->getOccupancy($companyId);
         $revenueByMonth = $this->getRevenueInPeriod($companyId, $startDate, $endDate);
         $paymentBreakdown = $this->getPaymentBreakdownByMethodInPeriod($companyId, $startDate, $endDate);
-        $customerRows = $this->buildCustomerReportRows($companyId, $startDate, $endDate, $customerSegment);
-        $customerPaidTotal = 0.0;
-        $customerUnpaidTotal = 0.0;
-        foreach ($customerRows as $customerRow) {
-            if (($customerRow['kind'] ?? '') === 'paid') {
-                $customerPaidTotal += (float) ($customerRow['amount'] ?? 0);
-            } else {
-                $customerUnpaidTotal += (float) ($customerRow['amount'] ?? 0);
-            }
-        }
-        $customerSegmentLabel = $this->customerReportSegmentLabel($customerSegment);
         $exportQuery = array_filter([
             'period_mode' => $periodMode,
             'year' => $periodMode === 'month' ? $year : null,
