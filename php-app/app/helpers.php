@@ -2618,6 +2618,9 @@ if (!function_exists('reportExportUrl')) {
 if (!function_exists('streamCsvDownload')) {
     function streamCsvDownload(string $filename, array $headers, array $rows): never
     {
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
         header('Content-Type: text/csv; charset=utf-8');
         header('Content-Disposition: attachment; filename="' . preg_replace('/[^a-zA-Z0-9._-]+/', '_', $filename) . '"');
         $out = fopen('php://output', 'w');
@@ -2642,8 +2645,9 @@ if (!function_exists('duePaymentStatusFilterLabel')) {
             'overdue' => 'Vadesi geçmiş',
             'paid' => 'Ödenmiş',
             'early' => 'Erken ödenmiş',
-            'unpaid' => 'Ödenmemiş',
-            default => 'Tümü',
+            'unpaid' => 'Ödeme yapmayanlar',
+            'collected' => 'Ödeme yapanlar',
+            default => 'Tüm Müşteriler',
         };
     }
 }
@@ -2657,6 +2661,9 @@ if (!function_exists('streamHtmlExcelReport')) {
      */
     function streamHtmlExcelReport(string $filename, string $title, array $metaLines, array $headers, array $rows, array $summaryLines = []): never
     {
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
         $safeName = preg_replace('/[^a-zA-Z0-9._-]+/', '_', $filename);
         if (!str_ends_with(strtolower((string) $safeName), '.xls')) {
             $safeName .= '.xls';

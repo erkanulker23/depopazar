@@ -1,5 +1,53 @@
-<style>
+<style id="reportPrintStyles">
 .print-only { display: none; }
+#reportPrintLayer { display: none; }
+body.report-print-open {
+    overflow: visible !important;
+    height: auto !important;
+    max-width: none !important;
+    position: static !important;
+    background: #fff !important;
+}
+body.report-print-open #appShell,
+body.report-print-open #mobileBottomNavHost,
+body.report-print-open #notificationBackdrop,
+body.report-print-open #sidebarOverlay {
+    display: none !important;
+}
+body.report-print-open #reportPrintLayer {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    min-height: 100vh;
+    background: #fff;
+    color: #111;
+    padding: 12px;
+}
+body.report-print-open #reportPrintLayer .screen-only,
+body.report-print-open #reportPrintLayer .no-print {
+    display: none !important;
+}
+body.report-print-open #reportPrintLayer .popup-print-bar {
+    display: flex !important;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    gap: 8px;
+    padding: 12px;
+    margin: -12px -12px 12px;
+    background: #ecfdf5;
+    border-bottom: 1px solid #a7f3d0;
+}
+body.report-print-open #reportPrintLayer .popup-print-bar button {
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-weight: 600;
+}
+body.report-print-open #reportPrintLayer .print-only { display: block !important; }
+body.report-print-open #reportPrintLayer .print-only span,
+body.report-print-open #reportPrintLayer .print-only.inline { display: inline !important; }
+body.report-print-open #reportPrintLayer tfoot.print-only { display: table-footer-group !important; }
 @media print {
     @page {
         size: A4 portrait;
@@ -10,10 +58,14 @@
         color: #111 !important;
         font-size: 9pt;
         width: 100% !important;
+        max-width: none !important;
         height: auto !important;
         min-height: 0 !important;
+        max-height: none !important;
         margin: 0 !important;
         padding: 0 !important;
+        overflow: visible !important;
+        position: static !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
     }
@@ -48,12 +100,29 @@
     .page-filter-modal,
     .filter-modal-overlay,
     .modal-overlay,
-    .col-print-hide {
+    .col-print-hide,
+    .popup-print-bar {
         display: none !important;
+        position: static !important;
+        visibility: hidden !important;
+        height: 0 !important;
+        overflow: hidden !important;
     }
-    .print-only { display: block !important; }
+    .print-only { display: block !important; visibility: visible !important; height: auto !important; }
+    .print-only.hidden { display: block !important; }
+    thead.print-only { display: table-header-group !important; }
+    tbody.print-only { display: table-row-group !important; }
+    tfoot.print-only { display: table-footer-group !important; }
+    tr.print-only { display: table-row !important; }
     .print-only span,
     .print-only.inline { display: inline !important; }
+    .report-data-table { display: table !important; }
+    .report-data-table thead { display: table-header-group !important; }
+    .report-data-table tbody { display: table-row-group !important; }
+    .report-data-table tfoot { display: table-footer-group !important; }
+    .report-data-table tr { display: table-row !important; }
+    .report-data-table th,
+    .report-data-table td { display: table-cell !important; }
     .overflow-x-auto,
     .table-scroll,
     .table-responsive,
@@ -201,6 +270,24 @@
     .report-page-break {
         break-before: page;
         page-break-before: always;
+    }
+    body.report-print-open #appShell,
+    body.report-print-open #mobileBottomNavHost,
+    body.report-print-open #notificationBackdrop,
+    body.report-print-open #sidebarOverlay {
+        display: none !important;
+        height: 0 !important;
+    }
+    body.report-print-open #reportPrintLayer {
+        display: block !important;
+        visibility: visible !important;
+        height: auto !important;
+        overflow: visible !important;
+        padding: 0 !important;
+    }
+    body.report-print-open #reportPrintLayer .popup-print-bar {
+        display: none !important;
+        height: 0 !important;
     }
 }
 </style>

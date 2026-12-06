@@ -46,8 +46,35 @@ function fmtMoney($n) { return number_format((float)$n, 2, ',', '.'); }
         <span class="text-gray-700 dark:text-gray-300">Vadesi Gelen Ödemeler</span>
     </nav>
     <h1 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-1">Vadesi Gelen Ödemeler</h1>
-    <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-widest font-bold">Vade tarihine göre bekleyen, vadesi geçmiş ve ödenmiş ödemeler</p>
+    <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-widest font-bold">Seçilen ayda vadesi gelen ve tahsil edilecek müşteriler</p>
 </div>
+<?php
+$dueMonthNames = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+$duePickerYear = (int) date('Y', strtotime($startDate));
+$duePickerMonth = (int) date('n', strtotime($startDate));
+?>
+<form method="get" action="/raporlar/vadesi-gelen" class="screen-only mb-4 flex flex-col sm:flex-row sm:items-end gap-2">
+    <?php if (($status ?? '') !== ''): ?><input type="hidden" name="status" value="<?= htmlspecialchars((string) $status) ?>"><?php endif; ?>
+    <?php if (($warehouseId ?? '') !== ''): ?><input type="hidden" name="warehouse_id" value="<?= htmlspecialchars((string) $warehouseId) ?>"><?php endif; ?>
+    <?php if (($search ?? '') !== ''): ?><input type="hidden" name="q" value="<?= htmlspecialchars((string) $search) ?>"><?php endif; ?>
+    <div class="flex-1 min-w-[7rem]">
+        <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase mb-1" for="due_page_year">Yıl</label>
+        <select name="picker_year" id="due_page_year" class="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 min-h-[44px]">
+            <?php for ($y = (int) date('Y') + 1; $y >= (int) date('Y') - 5; $y--): ?>
+                <option value="<?= $y ?>" <?= $duePickerYear === $y ? 'selected' : '' ?>><?= $y ?></option>
+            <?php endfor; ?>
+        </select>
+    </div>
+    <div class="flex-1 min-w-[9rem]">
+        <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase mb-1" for="due_page_month">Ay</label>
+        <select name="picker_month" id="due_page_month" class="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 min-h-[44px]">
+            <?php foreach ($dueMonthNames as $i => $m): ?>
+                <option value="<?= $i + 1 ?>" <?= $duePickerMonth === $i + 1 ? 'selected' : '' ?>><?= $m ?></option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+    <button type="submit" class="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">Ayı göster</button>
+</form>
 
 <div class="mb-6 p-4 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-800 text-sm text-amber-900 dark:text-amber-200 screen-only">
     <strong>Vade aralığı:</strong> Ödemeler <code class="px-1 rounded bg-amber-100 dark:bg-amber-800">due_date</code> alanına göre filtrelenir.
@@ -95,12 +122,13 @@ ob_start();
     <div class="filter-field">
         <label class="filter-label" for="due_status">Durum</label>
         <select name="status" id="due_status" class="filter-input">
-            <option value="" <?= ($status ?? '') === '' ? 'selected' : '' ?>>Tümü</option>
+            <option value="" <?= ($status ?? '') === '' ? 'selected' : '' ?>>Tüm Müşteriler</option>
+            <option value="collected" <?= ($status ?? '') === 'collected' ? 'selected' : '' ?>>Ödeme yapanlar</option>
+            <option value="unpaid" <?= ($status ?? '') === 'unpaid' ? 'selected' : '' ?>>Ödeme yapmayanlar</option>
             <option value="pending" <?= ($status ?? '') === 'pending' ? 'selected' : '' ?>>Bekleyen</option>
             <option value="overdue" <?= ($status ?? '') === 'overdue' ? 'selected' : '' ?>>Vadesi geçmiş</option>
-            <option value="paid" <?= ($status ?? '') === 'paid' ? 'selected' : '' ?>>Ödenmiş</option>
+            <option value="paid" <?= ($status ?? '') === 'paid' ? 'selected' : '' ?>>Ödenmiş (vadesinde)</option>
             <option value="early" <?= ($status ?? '') === 'early' ? 'selected' : '' ?>>Erken ödenmiş</option>
-            <option value="unpaid" <?= ($status ?? '') === 'unpaid' ? 'selected' : '' ?>>Ödenmemiş</option>
         </select>
     </div>
     <div class="filter-field">
@@ -172,7 +200,36 @@ $printSummary = [
     'values' => [(int) $totalCount, fmtMoney($totalSum) . ' ₺', (int) $pendingCount, (int) $overdueCount, (int) $paidCount],
 ];
 require __DIR__ . '/../partials/report_print_header.php';
+$dueBase = array_filter([
+    'start_date' => $startDate,
+    'end_date' => $endDate,
+    'warehouse_id' => $warehouseId ?: null,
+    'q' => $search ?: null,
+], static fn($v) => $v !== null && $v !== '');
+$dueSegment = match ($status ?? '') {
+    'collected', 'paid', 'early' => 'paid',
+    'unpaid', 'pending', 'overdue' => 'unpaid',
+    default => 'all',
+};
+$segmentLinks = [];
+foreach (['all' => 'Tüm Müşteriler', 'paid' => 'Ödeme yapanlar', 'unpaid' => 'Ödeme yapmayanlar'] as $segmentId => $segmentLabel) {
+    $segmentParams = $dueBase;
+    if ($segmentId === 'paid') {
+        $segmentParams['status'] = 'collected';
+    } elseif ($segmentId === 'unpaid') {
+        $segmentParams['status'] = 'unpaid';
+    }
+    $segmentLinks[] = [
+        'label' => $segmentLabel,
+        'href' => '/raporlar/vadesi-gelen' . ($segmentParams !== [] ? '?' . http_build_query($segmentParams) : ''),
+        'active' => $dueSegment === $segmentId,
+    ];
+}
 ?>
+
+<div class="screen-only mb-4">
+    <?php require __DIR__ . '/../partials/report_customer_segment.php'; ?>
+</div>
 
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8 screen-only">
     <div class="stat-card">

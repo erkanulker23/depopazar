@@ -1477,6 +1477,8 @@ class Payment
             $sql .= ' AND p.status != \'paid\' AND DATE(p.due_date) >= CURDATE() ';
         } elseif ($status === 'unpaid') {
             $sql .= ' AND p.status IN (\'pending\', \'overdue\') ';
+        } elseif ($status === 'collected') {
+            $sql .= ' AND p.status = \'paid\' ';
         }
         $search = trim((string) $search);
         if ($search !== '') {
