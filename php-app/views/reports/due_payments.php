@@ -183,36 +183,7 @@ $printSummary = [
     'values' => [(int) $totalCount, fmtMoney($totalSum) . ' ₺', (int) $pendingCount, (int) $overdueCount, (int) $paidCount],
 ];
 require __DIR__ . '/../partials/report_print_header.php';
-$dueBase = array_filter([
-    'start_date' => $startDate,
-    'end_date' => $endDate,
-    'warehouse_id' => $warehouseId ?: null,
-    'q' => $search ?: null,
-], static fn($v) => $v !== null && $v !== '');
-$dueSegment = match ($status ?? '') {
-    'collected', 'paid', 'early' => 'paid',
-    'unpaid', 'pending', 'overdue' => 'unpaid',
-    default => 'all',
-};
-$segmentLinks = [];
-foreach (['all' => 'Ayın tüm vadeleri', 'paid' => 'Ödeme yapanlar', 'unpaid' => 'Ödeme yapmayanlar'] as $segmentId => $segmentLabel) {
-    $segmentParams = $dueBase;
-    if ($segmentId === 'paid') {
-        $segmentParams['status'] = 'collected';
-    } elseif ($segmentId === 'unpaid') {
-        $segmentParams['status'] = 'unpaid';
-    }
-    $segmentLinks[] = [
-        'label' => $segmentLabel,
-        'href' => '/raporlar/vadesi-gelen' . ($segmentParams !== [] ? '?' . http_build_query($segmentParams) : ''),
-        'active' => $dueSegment === $segmentId,
-    ];
-}
 ?>
-
-<div class="screen-only mb-4">
-    <?php require __DIR__ . '/../partials/report_customer_segment.php'; ?>
-</div>
 
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8 screen-only">
     <div class="stat-card">
