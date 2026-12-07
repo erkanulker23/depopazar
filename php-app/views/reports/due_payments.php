@@ -94,7 +94,7 @@ $duePickerMonth = (int) date('n', strtotime($startDate));
     </div>
     <button type="submit" class="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">Ayı göster</button>
 </form>
-<p class="screen-only text-sm text-gray-500 dark:text-gray-400 mb-4">Ay, tahsilat tarihine göre değil vade tarihine göredir. Seçilen aydaki her ödemenin vadesi o ayın içindedir.</p>
+<p class="screen-only text-sm text-gray-500 dark:text-gray-400 mb-4">Vadesi bu ay olanlar burada listelenir. Erken ödenen tutar, vade ayına değil paranın yattığı aya ödenmiş olarak yazılır.</p>
 
 <div class="page-toolbar flex flex-wrap items-center justify-between gap-3 mb-4 screen-only">
     <?php

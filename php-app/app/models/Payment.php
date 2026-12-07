@@ -1457,8 +1457,20 @@ class Payment
                 LEFT JOIN bank_accounts ba ON ba.id = p.bank_account_id AND ba.deleted_at IS NULL
                 WHERE p.deleted_at IS NULL AND p.status != \'cancelled\'
                 AND p.due_date IS NOT NULL
-                AND DATE(p.due_date) >= ? AND DATE(p.due_date) <= ? ';
-        $params = [$startDate, $endDate];
+                AND (
+                    (
+                        DATE(p.due_date) >= ? AND DATE(p.due_date) <= ?
+                        AND NOT (
+                            p.status = \'paid\' AND p.paid_at IS NOT NULL AND DATE(p.paid_at) < DATE(p.due_date)
+                        )
+                    )
+                    OR (
+                        p.status = \'paid\' AND p.paid_at IS NOT NULL
+                        AND DATE(p.paid_at) < DATE(p.due_date)
+                        AND DATE(p.paid_at) >= ? AND DATE(p.paid_at) <= ?
+                    )
+                ) ';
+        $params = [$startDate, $endDate, $startDate, $endDate];
         if ($companyId) {
             $sql .= ' AND w.company_id = ? ';
             $params[] = $companyId;
