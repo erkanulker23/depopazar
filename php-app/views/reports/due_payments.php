@@ -17,6 +17,8 @@ $paidCount = $paidCount ?? 0;
 $paidSum = $paidSum ?? 0;
 $unpaidSum = $unpaidSum ?? 0;
 $overdueSum = $overdueSum ?? 0;
+$earlyCount = $earlyCount ?? 0;
+$earlySum = $earlySum ?? 0;
 $periodLabel = date('d.m.Y', strtotime($startDate)) . ' – ' . date('d.m.Y', strtotime($endDate));
 $defaultStart = date('Y-m-01');
 $defaultEnd = date('Y-m-t');
@@ -92,6 +94,7 @@ $duePickerMonth = (int) date('n', strtotime($startDate));
     </div>
     <button type="submit" class="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">Ayı göster</button>
 </form>
+<p class="screen-only text-sm text-gray-500 dark:text-gray-400 mb-4">Ay, tahsilat tarihine göre değil vade tarihine göredir. Seçilen aydaki her ödemenin vadesi o ayın içindedir.</p>
 
 <div class="page-toolbar flex flex-wrap items-center justify-between gap-3 mb-4 screen-only">
     <?php
@@ -204,6 +207,9 @@ require __DIR__ . '/../partials/report_print_header.php';
         <p class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1">Ödenmiş</p>
         <p class="text-2xl font-bold text-green-700 dark:text-green-300"><?= (int) $paidCount ?></p>
         <p class="text-sm text-gray-600 dark:text-gray-400 mt-1"><?= fmtMoney($paidSum) ?> ₺</p>
+        <?php if ((int) $earlyCount > 0): ?>
+            <p class="text-xs text-blue-700 dark:text-blue-300 mt-1"><?= (int) $earlyCount ?> erken ödeme · <?= fmtMoney($earlySum) ?> ₺</p>
+        <?php endif; ?>
     </div>
 </div>
 

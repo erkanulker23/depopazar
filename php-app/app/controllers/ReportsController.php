@@ -253,25 +253,28 @@ class ReportsController
         $pendingCount = 0;
         $overdueCount = 0;
         $paidCount = 0;
+        $earlyCount = 0;
         $unpaidSum = 0.0;
         $paidSum = 0.0;
         $overdueSum = 0.0;
+        $earlySum = 0.0;
         foreach ($rows as $r) {
             $display = paymentStatusDisplay($r);
+            $amount = (float) ($r['amount'] ?? 0);
             if (($r['status'] ?? '') === 'paid') {
-                if (!empty($display['early'])) {
-                    continue;
-                }
                 $paidCount++;
-                $paidSum += (float) ($r['amount'] ?? 0);
-            } else {
-                $unpaidSum += (float) ($r['amount'] ?? 0);
-                if ($display['label'] === 'Vadesi geçmiş') {
-                    $overdueCount++;
-                    $overdueSum += (float) ($r['amount'] ?? 0);
-                } elseif (in_array($display['label'], ['Bekliyor', 'Vadesi gelmemiş'], true)) {
-                    $pendingCount++;
+                $paidSum += $amount;
+                if (!empty($display['early'])) {
+                    $earlyCount++;
+                    $earlySum += $amount;
                 }
+            } elseif ($display['label'] === 'Vadesi geçmiş') {
+                $unpaidSum += $amount;
+                $overdueCount++;
+                $overdueSum += $amount;
+            } else {
+                $unpaidSum += $amount;
+                $pendingCount++;
             }
         }
         $companyName = $this->resolveCompanyName($companyId);
