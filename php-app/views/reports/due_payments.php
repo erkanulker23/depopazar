@@ -49,7 +49,7 @@ if (($status ?? '') === 'unpaid') {
     $dueReportHint = 'Bu ay vadesi gelmiş, henüz tahsil edilmemiş müşteriler. Bunlardan ödeme almanız gerekir.';
 } elseif (in_array(($status ?? ''), ['collected', 'paid'], true)) {
     $dueReportTitle = 'Ödeme yapanlar';
-    $dueReportHint = 'Bu ay vadesi gelip ödemesini yapan müşteriler.';
+    $dueReportHint = 'Seçilen ayda kasaya giren paranın tamamı. Bir müşteri birkaç taksiti birden ödediyse hepsi bu ayın tutarına yazılır.';
 } elseif (($status ?? '') === 'overdue') {
     $dueReportTitle = 'Vadesi geçmiş ödemeler';
     $dueReportHint = 'Vadesi geçmiş ve hâlâ tahsil edilmemiş kayıtlar.';

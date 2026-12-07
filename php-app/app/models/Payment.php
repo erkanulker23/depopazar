@@ -1456,21 +1456,40 @@ class Payment
                 INNER JOIN warehouses w ON w.id = r.warehouse_id AND w.deleted_at IS NULL
                 LEFT JOIN bank_accounts ba ON ba.id = p.bank_account_id AND ba.deleted_at IS NULL
                 WHERE p.deleted_at IS NULL AND p.status != \'cancelled\'
-                AND p.due_date IS NOT NULL
-                AND (
+                AND p.due_date IS NOT NULL ';
+        $cashDate = "DATE(CASE
+            WHEN p.paid_at IS NOT NULL AND DATE(p.paid_at) < DATE(p.due_date) THEN p.paid_at
+            WHEN p.updated_at IS NOT NULL AND DATE(p.updated_at) < DATE(p.due_date) AND DATE(p.paid_at) >= DATE(p.due_date) THEN p.updated_at
+            ELSE p.paid_at
+        END)";
+        $cashReport = in_array($status, ['collected', 'paid', 'early'], true);
+        if ($cashReport) {
+            $sql .= " AND p.status = 'paid' AND p.paid_at IS NOT NULL AND {$cashDate} >= ? AND {$cashDate} <= ? ";
+            $params = [$startDate, $endDate];
+            if ($status === 'early') {
+                $sql .= " AND DATE(p.paid_at) < DATE(p.due_date) ";
+            } elseif ($status === 'paid') {
+                $sql .= " AND DATE(p.paid_at) >= DATE(p.due_date) ";
+            }
+        } else {
+            $sql .= " AND (
                     (
                         DATE(p.due_date) >= ? AND DATE(p.due_date) <= ?
                         AND NOT (
-                            p.status = \'paid\' AND p.paid_at IS NOT NULL AND DATE(p.paid_at) < DATE(p.due_date)
+                            p.status = 'paid' AND p.paid_at IS NOT NULL AND DATE(p.paid_at) < DATE(p.due_date)
                         )
                     )
                     OR (
-                        p.status = \'paid\' AND p.paid_at IS NOT NULL
-                        AND DATE(p.paid_at) < DATE(p.due_date)
-                        AND DATE(p.paid_at) >= ? AND DATE(p.paid_at) <= ?
+                        p.status = 'paid' AND p.paid_at IS NOT NULL
+                        AND {$cashDate} >= ? AND {$cashDate} <= ?
+                        AND (
+                            DATE(p.paid_at) < DATE(p.due_date)
+                            OR (p.updated_at IS NOT NULL AND DATE(p.updated_at) < DATE(p.due_date) AND DATE(p.paid_at) >= DATE(p.due_date))
+                        )
                     )
-                ) ';
-        $params = [$startDate, $endDate, $startDate, $endDate];
+                ) ";
+            $params = [$startDate, $endDate, $startDate, $endDate];
+        }
         if ($companyId) {
             $sql .= ' AND w.company_id = ? ';
             $params[] = $companyId;
@@ -1489,7 +1508,7 @@ class Payment
             $sql .= ' AND p.status != \'paid\' AND DATE(p.due_date) >= CURDATE() ';
         } elseif ($status === 'unpaid') {
             $sql .= ' AND p.status IN (\'pending\', \'overdue\') ';
-        } elseif ($status === 'collected') {
+        } elseif ($status === 'collected' && !$cashReport) {
             $sql .= ' AND p.status = \'paid\' ';
         }
         $search = trim((string) $search);
