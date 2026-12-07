@@ -1226,6 +1226,7 @@ class CustomersController
             $debtFilter = null;
         }
         $duplicateOnly = isset($_GET['tekrarlayan']) && $_GET['tekrarlayan'] === '1';
+        $warehouses = Warehouse::findAll($this->pdo, $companyId);
         if ($companyId) {
             $customers = Customer::findAll($this->pdo, $companyId, $search, null, 0, $inDepo, $warehouseId, $debtFilter, $duplicateOnly);
         } elseif (($user['role'] ?? '') === 'super_admin') {
@@ -1233,6 +1234,11 @@ class CustomersController
         } else {
             $customers = [];
         }
+        $q = $search ?? '';
+        $inDepo = $inDepo ?? '';
+        $warehouseId = $warehouseId ?? '';
+        $borc = $debtFilter ?? '';
+        $tekrarlayan = $duplicateOnly;
         $filterTags = [];
         if ($search !== null && $search !== '') {
             $filterTags[] = 'Arama: ' . $search;
