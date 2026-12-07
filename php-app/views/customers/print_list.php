@@ -6,11 +6,14 @@ $filterTags = $filterTags ?? [];
 $listQuery = $listQuery ?? '';
 $backUrl = '/musteriler' . ($listQuery !== '' ? '?' . $listQuery : '');
 $debtTotal = 0.0;
+$lateContractTotal = 0;
 foreach ($customers as $c) {
     if ($debtFilter === 'overdue') {
         $debtTotal += (float) ($c['overdue_debt_total'] ?? 0);
+        $lateContractTotal += (int) ($c['overdue_contract_count'] ?? 0);
     } elseif ($debtFilter === 'unpaid') {
         $debtTotal += (float) ($c['unpaid_debt_total'] ?? 0);
+        $lateContractTotal += (int) ($c['unpaid_contract_count'] ?? 0);
     }
 }
 $filterText = $filterTags !== [] ? implode(' · ', $filterTags) : 'Tüm müşteriler';
@@ -103,8 +106,10 @@ require __DIR__ . '/../partials/report_print_header.php';
                     <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase">Sözleşme</th>
                     <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase">Depo / Oda</th>
                     <?php if ($debtFilter === 'overdue'): ?>
+                    <th class="px-4 py-3 text-right text-xs font-bold text-gray-500 uppercase">Geciken sözleşme</th>
                     <th class="px-4 py-3 text-right text-xs font-bold text-gray-500 uppercase">Gecikmiş borç</th>
                     <?php elseif ($debtFilter === 'unpaid'): ?>
+                    <th class="px-4 py-3 text-right text-xs font-bold text-gray-500 uppercase">Borçlu sözleşme</th>
                     <th class="px-4 py-3 text-right text-xs font-bold text-gray-500 uppercase">Ödenmemiş borç</th>
                     <?php endif; ?>
                     <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase">Durum</th>
@@ -121,9 +126,11 @@ require __DIR__ . '/../partials/report_print_header.php';
                     <td class="px-4 py-3 text-gray-600 dark:text-gray-300"><?= htmlspecialchars($c['primary_contract_number'] ?? '–') ?></td>
                     <td class="px-4 py-3 text-gray-600 dark:text-gray-300"><?= htmlspecialchars($place !== '' ? $place : '–') ?></td>
                     <?php if ($debtFilter === 'overdue'): ?>
-                    <td class="px-4 py-3 text-right font-semibold text-red-700 dark:text-red-400"><?= number_format((float) ($c['overdue_debt_total'] ?? 0), 2, ',', '.') ?> ₺</td>
+                    <td class="px-4 py-3 text-right font-semibold text-gray-900 dark:text-white"><?= (int) ($c['overdue_contract_count'] ?? 0) ?></td>
+                    <td class="px-4 py-3 text-right font-semibold text-red-700 dark:text-red-400"><?= number_format((float) ($c['overdue_debt_total'] ?? 0), 2, ',', '.') ?> ₺<span class="block text-xs font-normal text-gray-500"><?= (int) ($c['overdue_payment_count'] ?? 0) ?> ödeme</span></td>
                     <?php elseif ($debtFilter === 'unpaid'): ?>
-                    <td class="px-4 py-3 text-right font-semibold text-amber-700 dark:text-amber-400"><?= number_format((float) ($c['unpaid_debt_total'] ?? 0), 2, ',', '.') ?> ₺</td>
+                    <td class="px-4 py-3 text-right font-semibold text-gray-900 dark:text-white"><?= (int) ($c['unpaid_contract_count'] ?? 0) ?></td>
+                    <td class="px-4 py-3 text-right font-semibold text-amber-700 dark:text-amber-400"><?= number_format((float) ($c['unpaid_debt_total'] ?? 0), 2, ',', '.') ?> ₺<span class="block text-xs font-normal text-gray-500"><?= (int) ($c['unpaid_payment_count'] ?? 0) ?> ödeme</span></td>
                     <?php endif; ?>
                     <td class="px-4 py-3"><?= !empty($c['is_active']) ? 'Aktif' : 'Pasif' ?></td>
                 </tr>
@@ -133,6 +140,7 @@ require __DIR__ . '/../partials/report_print_header.php';
             <tfoot>
                 <tr>
                     <td colspan="4" class="px-4 py-3 text-right font-bold">Toplam</td>
+                    <td class="px-4 py-3 text-right font-bold"><?= (int) $lateContractTotal ?></td>
                     <td class="px-4 py-3 text-right font-bold"><?= number_format($debtTotal, 2, ',', '.') ?> ₺</td>
                     <td></td>
                 </tr>

@@ -120,7 +120,7 @@ ob_start();
                                 <p class="text-sm text-gray-600 dark:text-gray-400 mt-1 line-clamp-2"><?= nl2br(htmlspecialchars(mb_substr(trim($c['notes']), 0, 100) . (mb_strlen(trim($c['notes'])) > 100 ? '…' : ''))) ?></p>
                             <?php endif; ?>
                             <?php if ($debtFilter === 'overdue'): ?>
-                                <p class="text-sm font-semibold text-red-600 dark:text-red-400 mt-1"><?= (int) ($c['overdue_payment_count'] ?? 0) ?> gecikmiş ödeme · <?= number_format((float) ($c['overdue_debt_total'] ?? 0), 2, ',', '.') ?> ₺</p>
+                                <p class="text-sm font-semibold text-red-600 dark:text-red-400 mt-1"><?= (int) ($c['overdue_contract_count'] ?? 0) ?> geciken sözleşme · <?= (int) ($c['overdue_payment_count'] ?? 0) ?> ödeme · <?= number_format((float) ($c['overdue_debt_total'] ?? 0), 2, ',', '.') ?> ₺</p>
                             <?php elseif ($debtFilter === 'unpaid'): ?>
                                 <p class="text-sm font-semibold text-amber-600 dark:text-amber-400 mt-1"><?= (int) ($c['unpaid_payment_count'] ?? 0) ?> ödenmemiş · <?= number_format((float) ($c['unpaid_debt_total'] ?? 0), 2, ',', '.') ?> ₺</p>
                             <?php endif; ?>
@@ -221,7 +221,7 @@ ob_start();
                             <?php if ($debtFilter === 'overdue'): ?>
                             <td class="px-4 py-3 text-sm">
                                 <span class="font-semibold text-red-600 dark:text-red-400 tabular-nums"><?= number_format((float) ($c['overdue_debt_total'] ?? 0), 2, ',', '.') ?> ₺</span>
-                                <span class="block text-xs text-gray-500 dark:text-gray-400"><?= (int) ($c['overdue_payment_count'] ?? 0) ?> ödeme</span>
+                                <span class="block text-xs text-gray-500 dark:text-gray-400"><?= (int) ($c['overdue_contract_count'] ?? 0) ?> geciken sözleşme · <?= (int) ($c['overdue_payment_count'] ?? 0) ?> ödeme</span>
                             </td>
                             <?php elseif ($debtFilter === 'unpaid'): ?>
                             <td class="px-4 py-3 text-sm">

@@ -33,9 +33,11 @@ class Customer
             if ($debtFilter === 'overdue') {
                 $sql .= ', ' . self::overduePaymentCountSubquery() . ' AS overdue_payment_count';
                 $sql .= ', ' . self::overduePaymentSumSubquery() . ' AS overdue_debt_total';
+                $sql .= ', ' . self::overdueContractCountSubquery() . ' AS overdue_contract_count';
             } else {
                 $sql .= ', ' . self::unpaidPaymentCountSubquery() . ' AS unpaid_payment_count';
                 $sql .= ', ' . self::unpaidPaymentSumSubquery() . ' AS unpaid_debt_total';
+                $sql .= ', ' . self::unpaidContractCountSubquery() . ' AS unpaid_contract_count';
             }
         }
         $sql .= ' FROM customers c WHERE c.deleted_at IS NULL ';
@@ -282,6 +284,17 @@ class Customer
     {
         return '(SELECT COUNT(*) ' . self::paymentDebtFromSql() . '
             AND p.due_date IS NOT NULL AND DATE(p.due_date) < CURDATE())';
+    }
+
+    private static function overdueContractCountSubquery(): string
+    {
+        return '(SELECT COUNT(DISTINCT co.id) ' . self::paymentDebtFromSql() . '
+            AND p.due_date IS NOT NULL AND DATE(p.due_date) < CURDATE())';
+    }
+
+    private static function unpaidContractCountSubquery(): string
+    {
+        return '(SELECT COUNT(DISTINCT co.id) ' . self::paymentDebtFromSql() . ')';
     }
 
     private static function overduePaymentSumSubquery(): string
