@@ -53,6 +53,7 @@ $router->get('/musteri/genel-bakis', fn() => PlaceholderController::page('Müşt
 $router->get('/musteriler', fn() => (new CustomersController($pdo))->index());
 $router->get('/musteriler/depodan-ayrilanlar', fn() => (new CustomersController($pdo))->departed());
 $router->get('/musteriler/excel-disari-aktar', fn() => (new CustomersController($pdo))->exportCsv());
+$router->get('/musteriler/yazdir', fn() => (new CustomersController($pdo))->printList());
 $router->get('/musteriler/excel-sablon', fn() => (new CustomersController($pdo))->downloadTemplate());
 $router->get('/musteriler/excel-ice-aktar', fn() => (new CustomersController($pdo))->importForm());
 $router->post('/musteriler/excel-ice-aktar', fn() => (new CustomersController($pdo))->importCsv());

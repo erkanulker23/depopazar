@@ -62,6 +62,9 @@ ob_start();
         <a href="/musteriler/excel-disari-aktar<?= $filterQuery !== '' ? '?' . $filterQuery : '' ?>" class="btn-touch inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
             <i class="bi bi-file-earmark-excel"></i> Excel Dışa Aktar
         </a>
+        <a href="/musteriler/yazdir<?= $filterQuery !== '' ? '?' . $filterQuery : '' ?>" class="btn-touch inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition-colors">
+            <i class="bi bi-printer"></i> Yazdır / PDF
+        </a>
         <a href="/musteriler/excel-ice-aktar" class="btn-touch inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
             <i class="bi bi-file-earmark-arrow-up"></i> Excel İçe Aktar
         </a>

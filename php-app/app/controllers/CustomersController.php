@@ -1207,6 +1207,71 @@ class CustomersController
         echo json_encode(['data' => $data, 'total' => Customer::count($this->pdo, $searchCompanyId)]);
     }
 
+    /** Filtrelenmiş müşteri listesini yazdır / PDF */
+    public function printList(): void
+    {
+        Auth::requireStaff();
+        $user = Auth::user();
+        $companyId = Company::getCompanyIdForUser($this->pdo, $user);
+        $search = isset($_GET['q']) ? trim($_GET['q']) : null;
+        $inDepo = isset($_GET['in_depo']) && in_array($_GET['in_depo'], ['yes', 'no'], true) ? $_GET['in_depo'] : null;
+        $warehouseId = isset($_GET['warehouse_id']) && $_GET['warehouse_id'] !== '' ? trim($_GET['warehouse_id']) : null;
+        if (!array_key_exists('borc', $_GET)) {
+            $debtFilter = null;
+        } elseif (trim((string) $_GET['borc']) === '') {
+            $debtFilter = null;
+        } elseif (in_array($_GET['borc'], ['overdue', 'unpaid'], true)) {
+            $debtFilter = $_GET['borc'];
+        } else {
+            $debtFilter = null;
+        }
+        $duplicateOnly = isset($_GET['tekrarlayan']) && $_GET['tekrarlayan'] === '1';
+        if ($companyId) {
+            $customers = Customer::findAll($this->pdo, $companyId, $search, null, 0, $inDepo, $warehouseId, $debtFilter, $duplicateOnly);
+        } elseif (($user['role'] ?? '') === 'super_admin') {
+            $customers = Customer::findAll($this->pdo, null, $search, null, 0, $inDepo, $warehouseId, $debtFilter, $duplicateOnly);
+        } else {
+            $customers = [];
+        }
+        $filterTags = [];
+        if ($search !== null && $search !== '') {
+            $filterTags[] = 'Arama: ' . $search;
+        }
+        if ($inDepo === 'yes') {
+            $filterTags[] = 'Depoda olan';
+        } elseif ($inDepo === 'no') {
+            $filterTags[] = 'Depoda olmayan';
+        }
+        if ($warehouseId) {
+            $warehouseName = $warehouseId;
+            foreach (Warehouse::findAll($this->pdo, $companyId) as $wh) {
+                if (($wh['id'] ?? '') === $warehouseId) {
+                    $warehouseName = $wh['name'] ?? $warehouseId;
+                    break;
+                }
+            }
+            $filterTags[] = 'Depo: ' . $warehouseName;
+        }
+        if ($debtFilter === 'overdue') {
+            $filterTags[] = 'Vadesi geçmiş borcu olan';
+        } elseif ($debtFilter === 'unpaid') {
+            $filterTags[] = 'Ödenmemiş borcu olan';
+        }
+        if ($duplicateOnly) {
+            $filterTags[] = 'Tekrarlayan müşteriler';
+        }
+        $listQuery = http_build_query(array_filter([
+            'q' => $search !== null && $search !== '' ? $search : null,
+            'in_depo' => $inDepo,
+            'warehouse_id' => $warehouseId,
+            'borc' => $debtFilter,
+            'tekrarlayan' => $duplicateOnly ? '1' : null,
+        ], static fn($v) => $v !== null && $v !== ''));
+        $pageTitle = 'Müşteri listesi';
+        $currentPage = 'musteriler';
+        require __DIR__ . '/../../views/customers/print_list.php';
+    }
+
     /** Excel (CSV) dışa aktar – mevcut filtreye göre müşteri listesini indirir */
     public function exportCsv(): void
     {
