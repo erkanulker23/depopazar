@@ -70,6 +70,76 @@ class ContractsController
         require __DIR__ . '/../../views/contracts/index.php';
     }
 
+    /** Filtreye göre tüm sözleşmeleri yazdır / PDF (sayfalama yok). */
+    public function printList(): void
+    {
+        Auth::requireStaff();
+        $user = Auth::user();
+        $companyId = Company::getCompanyIdForUser($this->pdo, $user);
+        $statusFilter = isset($_GET['durum']) && in_array($_GET['durum'], ['active', 'inactive'], true) ? $_GET['durum'] : null;
+        $debtFilter = isset($_GET['borc']) && in_array($_GET['borc'], ['with_debt', 'no_debt'], true) ? $_GET['borc'] : null;
+        $search = isset($_GET['q']) ? trim($_GET['q']) : null;
+        $search = $search !== '' ? $search : null;
+
+        if ($companyId) {
+            $contracts = Contract::findAll($this->pdo, $companyId, $statusFilter, $debtFilter, null, 0, $search);
+        } elseif (($user['role'] ?? '') === 'super_admin') {
+            $contracts = Contract::findAll($this->pdo, null, $statusFilter, $debtFilter, null, 0, $search);
+        } else {
+            $contracts = [];
+        }
+
+        $contractDebt = $this->getContractDebtCounts($contracts);
+        $company = $companyId ? Company::findOne($this->pdo, $companyId) : null;
+        $companyName = trim((string) ($company['name'] ?? 'DepoPazar'));
+
+        $filterTags = [];
+        if ($search !== null) {
+            $filterTags[] = 'Arama: ' . $search;
+        }
+        if ($statusFilter === 'active') {
+            $filterTags[] = 'Durum: Aktif';
+        } elseif ($statusFilter === 'inactive') {
+            $filterTags[] = 'Durum: Sonlandırılanlar';
+        }
+        if ($debtFilter === 'with_debt') {
+            $filterTags[] = 'Borcu olanlar';
+        } elseif ($debtFilter === 'no_debt') {
+            $filterTags[] = 'Borcu olmayanlar';
+        }
+
+        $activeCount = 0;
+        $inactiveCount = 0;
+        $overdueCount = 0;
+        $unpaidCount = 0;
+        foreach ($contracts as $c) {
+            if (!empty($c['is_active'])) {
+                $activeCount++;
+                $debt = $contractDebt[$c['id'] ?? ''] ?? ['overdue' => 0, 'pending' => 0];
+                if (($debt['overdue'] ?? 0) > 0) {
+                    $overdueCount++;
+                } elseif (($debt['pending'] ?? 0) > 0) {
+                    $unpaidCount++;
+                }
+            } else {
+                $inactiveCount++;
+            }
+        }
+
+        $listQuery = http_build_query(array_filter([
+            'q' => $search,
+            'durum' => $statusFilter,
+            'borc' => $debtFilter,
+        ], static fn($v) => $v !== null && $v !== ''));
+
+        $q = $search ?? '';
+        $durum = $statusFilter ?? '';
+        $borc = $debtFilter ?? '';
+        $pageTitle = 'Sözleşme listesi';
+        $currentPage = 'girisler';
+        require __DIR__ . '/../../views/contracts/print_list.php';
+    }
+
     /** Birden fazla sözleşme için dönem bazlı borç sayıları (liste rozetleri). */
     private function getContractDebtCounts(array $contracts): array
     {
