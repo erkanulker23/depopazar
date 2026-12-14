@@ -14,6 +14,10 @@ $durum = $durum ?? '';
 $borc = $borc ?? '';
 $backUrl = '/girisler' . ($listQuery !== '' ? '?' . $listQuery : '');
 $filterText = $filterTags !== [] ? implode(' · ', $filterTags) : 'Tüm sözleşmeler';
+$hasPrintFilters = $filterTags !== [];
+$printButtonLabel = $hasPrintFilters
+    ? ('Filtrelenenleri yazdır (' . count($contracts) . ')')
+    : ('Tümünü yazdır (' . count($contracts) . ')');
 if (!function_exists('fmtMoneyPrint')) {
     function fmtMoneyPrint($n): string
     {
@@ -32,7 +36,7 @@ ob_start();
     <p class="text-sm text-gray-500 dark:text-gray-400"><?= htmlspecialchars($filterText) ?> · <?= count($contracts) ?> sözleşme</p>
 </div>
 
-<form method="get" action="/girisler/yazdir" class="screen-only mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+<form method="get" action="/girisler/yazdir" id="contractPrintFilterForm" class="screen-only mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
     <div>
         <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase mb-1" for="print_q">Ara</label>
         <input type="search" name="q" id="print_q" value="<?= htmlspecialchars($q) ?>" placeholder="Sözleşme no, müşteri, oda..." class="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 min-h-[44px]">
@@ -63,6 +67,65 @@ ob_start();
 $csvUrl = null;
 require __DIR__ . '/../partials/report_export_toolbar.php';
 ?>
+<script>
+(function () {
+    var toolbarBtn = document.querySelector('.no-print button[onclick="printReport()"]');
+    if (toolbarBtn) {
+        toolbarBtn.removeAttribute('onclick');
+        toolbarBtn.id = 'contractPrintBtn';
+        toolbarBtn.innerHTML = '<i class="bi bi-printer"></i> <?= htmlspecialchars($printButtonLabel, ENT_QUOTES) ?>';
+    }
+    <?php if ($hasPrintFilters): ?>
+    if (toolbarBtn && toolbarBtn.parentNode) {
+        var hint = document.createElement('p');
+        hint.className = 'text-sm text-gray-500 dark:text-gray-400 w-full sm:w-auto';
+        hint.textContent = 'Yalnızca: <?= htmlspecialchars($filterText, ENT_QUOTES) ?>';
+        toolbarBtn.parentNode.appendChild(hint);
+    }
+    <?php endif; ?>
+
+    function buildFilterQuery() {
+        var form = document.getElementById('contractPrintFilterForm');
+        if (!form) return '';
+        var data = new FormData(form);
+        var params = new URLSearchParams();
+        data.forEach(function (value, key) {
+            value = String(value || '').trim();
+            if (value !== '') params.set(key, value);
+        });
+        return params.toString();
+    }
+    function currentQuery() {
+        var params = new URLSearchParams(window.location.search);
+        var clean = new URLSearchParams();
+        ['q', 'durum', 'borc'].forEach(function (key) {
+            var v = params.get(key);
+            if (v !== null && String(v).trim() !== '') clean.set(key, v);
+        });
+        return clean.toString();
+    }
+    function runPrint() {
+        if (typeof printReport === 'function') printReport();
+        else window.print();
+    }
+    function printWithCurrentFilters() {
+        var next = buildFilterQuery();
+        var cur = currentQuery();
+        if (next !== cur) {
+            window.location.href = '/girisler/yazdir' + (next ? ('?' + next + '&autoprint=1') : '?autoprint=1');
+            return;
+        }
+        runPrint();
+    }
+    if (toolbarBtn) toolbarBtn.addEventListener('click', printWithCurrentFilters);
+    if (new URLSearchParams(window.location.search).get('autoprint') === '1') {
+        var url = new URL(window.location.href);
+        url.searchParams.delete('autoprint');
+        window.history.replaceState({}, '', url.pathname + (url.searchParams.toString() ? '?' + url.searchParams.toString() : ''));
+        setTimeout(runPrint, 400);
+    }
+})();
+</script>
 
 <div id="report-content">
 <?php
@@ -128,7 +191,8 @@ require __DIR__ . '/../partials/report_print_header.php';
             <tfoot class="print-only">
                 <tr>
                     <td colspan="6" class="px-4 py-3 font-bold">
-                        Toplam <?= count($contracts) ?> sözleşme
+                        Filtre: <?= htmlspecialchars($filterText) ?>
+                        · Toplam <?= count($contracts) ?> sözleşme
                         · Aktif <?= (int) $activeCount ?>
                         · Sonlandı <?= (int) $inactiveCount ?>
                         · Gecikmiş <?= (int) $overdueCount ?>

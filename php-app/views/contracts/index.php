@@ -58,8 +58,8 @@ $printFilterQuery = http_build_query(array_filter([
     require __DIR__ . '/../partials/page_filter_trigger.php';
     ?>
     <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-        <a href="/girisler/yazdir<?= $printFilterQuery !== '' ? '?' . $printFilterQuery : '' ?>" class="btn-touch w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-            <i class="bi bi-printer"></i> Yazdır / PDF
+        <a href="/girisler/yazdir<?= $printFilterQuery !== '' ? '?' . $printFilterQuery : '' ?>" class="btn-touch w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" title="<?= $hasActiveContractFilters ? 'Mevcut filtreye göre yazdır' : 'Tüm sözleşmeleri yazdır' ?>">
+            <i class="bi bi-printer"></i> <?= $hasActiveContractFilters ? 'Filtrelenenleri yazdır' : 'Yazdır / PDF' ?>
         </a>
         <button type="button" onclick="openNewSaleModal()" class="btn-touch w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-medium hover:bg-emerald-700 transition-colors">
             <i class="bi bi-plus-circle mr-2"></i> Yeni Depo Sözleşmesi Ekle
