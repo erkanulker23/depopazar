@@ -4,7 +4,7 @@ class Contract
     public static function findAll(PDO $pdo, ?string $companyId = null, ?string $statusFilter = null, ?string $debtFilter = null, ?int $limit = null, int $offset = 0, ?string $search = null): array
     {
         $sql = 'SELECT c.*, 
-          cu.first_name AS customer_first_name, cu.last_name AS customer_last_name, cu.email AS customer_email,
+          cu.first_name AS customer_first_name, cu.last_name AS customer_last_name, cu.email AS customer_email, cu.phone AS customer_phone,
           r.room_number, r.monthly_price AS room_monthly_price,
           w.name AS warehouse_name
           FROM contracts c

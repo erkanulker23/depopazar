@@ -155,6 +155,7 @@ require __DIR__ . '/../partials/report_print_header.php';
                 <tr>
                     <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase">Sözleşme No</th>
                     <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase">Müşteri</th>
+                    <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase">Telefon</th>
                     <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase">Depo / Oda</th>
                     <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase">Kayıt</th>
                     <th class="px-4 py-3 text-right text-xs font-bold text-gray-500 uppercase">Aylık</th>
@@ -181,6 +182,7 @@ require __DIR__ . '/../partials/report_print_header.php';
                 <tr>
                     <td class="px-4 py-3 font-medium text-gray-900 dark:text-white"><?= htmlspecialchars($c['contract_number'] ?? '-') ?></td>
                     <td class="px-4 py-3 text-gray-600 dark:text-gray-300"><?= htmlspecialchars($name !== '' ? $name : '-') ?></td>
+                    <td class="px-4 py-3 text-gray-600 dark:text-gray-300"><?= htmlspecialchars(($c['customer_phone'] ?? '') !== '' ? $c['customer_phone'] : '–') ?></td>
                     <td class="px-4 py-3 text-gray-600 dark:text-gray-300"><?= htmlspecialchars($place !== '' ? $place : '-') ?></td>
                     <td class="px-4 py-3 text-gray-600 dark:text-gray-300"><?= !empty($c['created_at']) ? date('d.m.Y', strtotime($c['created_at'])) : '-' ?></td>
                     <td class="px-4 py-3 text-right font-semibold text-gray-900 dark:text-white"><?= fmtMoneyPrint($c['monthly_price'] ?? 0) ?></td>
@@ -190,7 +192,7 @@ require __DIR__ . '/../partials/report_print_header.php';
             </tbody>
             <tfoot class="print-only">
                 <tr>
-                    <td colspan="6" class="px-4 py-3 font-bold">
+                    <td colspan="7" class="px-4 py-3 font-bold">
                         Filtre: <?= htmlspecialchars($filterText) ?>
                         · Toplam <?= count($contracts) ?> sözleşme
                         · Aktif <?= (int) $activeCount ?>

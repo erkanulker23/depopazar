@@ -225,15 +225,15 @@ require __DIR__ . '/../partials/report_print_header.php';
         <div class="p-8 text-center text-gray-500 dark:text-gray-400">Seçilen kriterlere uygun kayıt yok.</div>
     <?php else: ?>
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-600 text-sm report-data-table">
+            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-600 text-sm report-data-table report-cols-due">
                 <thead class="bg-gray-50 dark:bg-gray-700/50">
                     <tr>
                         <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Ödeme No</th>
                         <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Müşteri</th>
-                        <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase col-print-hide">Telefon</th>
+                        <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Telefon</th>
                         <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Sözleşme</th>
                         <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Depo</th>
-                        <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase col-print-hide">Oda</th>
+                        <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Oda</th>
                         <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Vade</th>
                         <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Durum</th>
                         <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Tahsilat</th>
@@ -255,13 +255,13 @@ require __DIR__ . '/../partials/report_print_header.php';
                             <a href="/musteriler/<?= htmlspecialchars($r['customer_id'] ?? '') ?>" class="text-gray-700 dark:text-gray-300 hover:text-emerald-600 screen-only"><?= htmlspecialchars($name) ?></a>
                             <span class="print-only"><?= htmlspecialchars($name) ?></span>
                         </td>
-                        <td class="px-4 py-3 col-print-hide text-gray-600 dark:text-gray-400"><?= htmlspecialchars($r['customer_phone'] ?? '–') ?></td>
+                        <td class="px-4 py-3 text-gray-600 dark:text-gray-400 whitespace-nowrap"><?= htmlspecialchars(($r['customer_phone'] ?? '') !== '' ? $r['customer_phone'] : '–') ?></td>
                         <td class="px-4 py-3">
                             <a href="/girisler/<?= htmlspecialchars($r['contract_id'] ?? '') ?>" class="text-gray-700 dark:text-gray-300 hover:text-emerald-600 screen-only"><?= htmlspecialchars($r['contract_number'] ?? '-') ?></a>
                             <span class="print-only"><?= htmlspecialchars($r['contract_number'] ?? '-') ?></span>
                         </td>
                         <td class="px-4 py-3 text-gray-600 dark:text-gray-400"><?= htmlspecialchars($r['warehouse_name'] ?? '–') ?></td>
-                        <td class="px-4 py-3 text-gray-600 dark:text-gray-400 col-print-hide"><?= htmlspecialchars($r['room_number'] ?? '–') ?></td>
+                        <td class="px-4 py-3 text-gray-600 dark:text-gray-400"><?= htmlspecialchars($r['room_number'] ?? '–') ?></td>
                         <td class="px-4 py-3 text-gray-600 dark:text-gray-400"><?= !empty($r['due_date']) ? date('d.m.Y', strtotime($r['due_date'])) : '-' ?></td>
                         <td class="px-4 py-3">
                             <span class="px-2 py-0.5 text-xs font-semibold rounded-full <?= $dStatus['badge'] ?? 'bg-gray-100 text-gray-800' ?> screen-only"><?= htmlspecialchars($dStatus['label'] ?? '') ?></span>
@@ -279,7 +279,7 @@ require __DIR__ . '/../partials/report_print_header.php';
                 </tbody>
                 <tfoot class="print-only">
                     <tr>
-                        <td colspan="7" class="px-4 py-3 text-right font-bold">Toplam</td>
+                        <td colspan="9" class="px-4 py-3 text-right font-bold">Toplam</td>
                         <td class="px-4 py-3 text-right font-bold"><?= fmtMoney($totalSum) ?> ₺</td>
                     </tr>
                 </tfoot>

@@ -267,6 +267,18 @@ body.report-print-open #reportPrintLayer tfoot.print-only { display: table-foote
         border: none !important;
         background: transparent !important;
     }
+    /* Vadesi gelen: 10 sütun (Ödeme No, Müşteri, Telefon, Sözleşme, Depo, Oda, Vade, Durum, Tahsilat, Tutar) */
+    .report-cols-due th:nth-child(1) { width: 12%; }
+    .report-cols-due th:nth-child(2) { width: 15%; }
+    .report-cols-due th:nth-child(3) { width: 11%; }
+    .report-cols-due th:nth-child(4) { width: 12%; }
+    .report-cols-due th:nth-child(5) { width: 11%; }
+    .report-cols-due th:nth-child(6) { width: 5%; }
+    .report-cols-due th:nth-child(7) { width: 9%; }
+    .report-cols-due th:nth-child(8) { width: 9%; }
+    .report-cols-due th:nth-child(9) { width: 8%; }
+    .report-cols-due th:nth-child(10) { width: 10%; }
+    .report-cols-due td { white-space: normal; }
     .report-page-break {
         break-before: page;
         page-break-before: always;
